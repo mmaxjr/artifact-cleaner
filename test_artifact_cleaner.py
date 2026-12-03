@@ -29,6 +29,21 @@ class ArtifactCleanerTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     main()
 
+    def test_pattern_filters_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old_zip = root / "old.zip"
+            old_log = root / "old.log"
+            old_zip.write_text("zip")
+            old_log.write_text("log")
+            old_time = time.time() - 3 * 86400
+            os.utime(old_zip, (old_time, old_time))
+            os.utime(old_log, (old_time, old_time))
+
+            artifacts = find_artifacts(root, 2, "*.zip")
+
+            self.assertEqual([item.path for item in artifacts], [str(old_zip)])
+
 
 if __name__ == "__main__":
     unittest.main()
